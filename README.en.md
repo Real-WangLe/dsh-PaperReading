@@ -6,205 +6,163 @@
 
 <p align="center">
   <b>Read papers inside DeepSeek Harness</b><br />
-  Page-level bilingual view · select-to-translate · paper-aware chat · notes &amp; sync
+  Page-by-page translation · select to translate · reading companion · notes and sync
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.md">中文</a> · <a href="https://wuke-luke.github.io/DSH-PaperReading/">site</a>
+  <b>English</b> · <a href="README.md">中文</a>
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.7.0-b4565f" />
+  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-b4565f" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-1f1c18" />
   <img alt="platform" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f" />
   <img alt="pdf" src="https://img.shields.io/badge/PDF-pdf.js-6b6455" />
 </p>
 
----
-
 <p align="center">
-  <img src="docs/screenshot-overview.png" width="100%" alt="DeepPaperReading: library rail, bilingual pages, reading companion" />
+  <img src="docs/screenshot-overview.png" width="100%" alt="DSH-PaperReading: library rail, bilingual pages, reading companion" />
 </p>
 
-## Why
+## What it is
 
-Reading an English paper usually means: looking words up in the PDF, translating the page in a browser, asking an AI in another window, and keeping notes somewhere else.
+DSH-PaperReading is a paper-reading plugin for DeepSeek Harness. It keeps the PDF, its translation, your notes and an AI conversation in one screen: the library on the left, the original and translated pages side by side, the companion rail on the right. Selecting a passage translates it, and the model answers from the paper you are reading, with page citations.
 
-DeepPaperReading puts **the PDF, the translation, the chat, the notes and the diagrams** on one screen inside DSH — grouped per paper, stored on your machine.
+The plugin runs in the `dsh web` browser UI. Data lives in `~/.dsh/paper-studio` on your machine and is never uploaded.
 
-| | Feature | What it does |
-|---|---|---|
-| 📥 | **Import** | Local PDF, arXiv ID, arXiv link, any `.pdf` URL — or drag and drop |
-| 📖 | **Original view** | Rendered as-is: zoom and scrollbars, no re-typesetting; selectable text |
-| 🀄 | **Bilingual pages** | Chinese page left, original right, page by page |
-| 🔍 | **Selection translation** | Drag over a sentence; the card appears next to the cursor |
-| 💬 | **Paper chat** | Whole-paper outline + retrieved passages, `[p.12]` citations, KaTeX |
-| 📝 | **Notes** | Per-paper Markdown notes, saved as you type |
-| 🧭 | **Diagrams** | Turn the paper's structure into a node graph, with history |
-| ☁️ | **Sync** | Folder / WebDAV / Google Drive / Baidu Netdisk sync space |
-| 📚 | **Discover** | alphaXiv similar papers + HuggingFace daily trending |
-| 🔢 | **Tokens** | Per-paper usage, split by chat / translation |
+## Features
 
-## Demo
+### Reading
 
-<p align="center">
-  <a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">
-    <img src="docs/video-poster.png" width="100%" alt="Play the demo video" />
-  </a>
-  <br />
-  <sub>48 s · logo animation + guided tour (<a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">MP4</a>)</sub>
-</p>
+- **Two-column layout**: the original page and the translated page share one scroll position.
+- **Page jump**: type a number and press Enter. The toolbar shows `current/total · paragraphs`. The jump is a fixed-duration animation, about 0.4s across 40 pages.
+- **Automatic bookmark**: every paper reopens at the page you left it on.
+- **Zoom**: fit to width, actual size, step in and out.
+- **Re-flowed translation**: a BabelDOC-reflowed bilingual PDF can be swapped for the original.
+
+### Selection
+
+- **Select to translate**: a passage only reaches the model after you click the floating 译 button, so a stray drag costs nothing. Can be switched to translate-on-select in settings.
+- **Alt + left click**: selects the whole paragraph under the cursor.
+- **Word snapping**: a drag aligns to whole words.
+- **Right click clears**: cancels the current selection instead of opening a menu.
+- **Table gaps**: a drag started in the gap between table cells still selects text.
+- **Timeout reporting**: a selection request that times out says so instead of spinning.
+
+### Translation
+
+- **Target language**: Simplified Chinese, English, Japanese, Korean. Translations are stored per language, so switching back keeps them.
+- **Three styles**: academic, plain, concise.
+- **Editable prompts**: the four built-in instructions (full translation, selection translation, glossary, companion chat) are editable in settings, with placeholders filled in by the program.
+- **Per-paragraph cache**: unchanged text translated by the same model is not requested twice.
+- **Glossary**: terms are extracted from the paper and applied consistently.
+
+### Companion chat
+
+- **Page citations**: answers are grounded in the paper and cite pages that link back to the page.
+- **Quote strip**: the selected passage appears above the input, travels with the message, and stays in the transcript.
+- **History depth**: 8 to 64 turns, 16 by default.
+- **Image messages**: paste, drop or pick a screenshot and it goes to the model with the question.
+- **Model switching applies everywhere**: one switch drives chat, full translation and selection translation.
+
+### Library
+
+- **Import**: local PDF files, direct PDF links, arXiv links. Papers are named after the file, and can be renamed afterwards.
+- **Rename**: the pencil button on a card edits the title in place; Escape cancels.
+- **Topic tree**: nested folders, drag to move a paper, deleting a folder keeps the papers in it.
+- **Collapse**: the 全部文献 row collapses or expands the whole tree.
+
+### Also included
+
+- **Notes**: a Markdown panel per paper.
+- **Figures**: tables and figures extracted from the paper.
+- **Discover**: similar papers from alphaXiv and the daily HuggingFace list.
+- **Sync**: a local folder, WebDAV, Google Drive, Baidu Netdisk sync space.
+- **Token accounting**: cumulative usage per paper, split between chat and translation.
+
+## Install
+
+There is no build step. `lib/` and `web/` contain the code that runs, so the plugin works right after install without compiling or running `pnpm install`.
+
+### From GitHub
+
+```bash
+dsh plugin add github:Real-WangLe/DSH-PaperReading
+```
+
+Pin a commit when you want the installed code to be fixed:
+
+```bash
+dsh plugin add github:Real-WangLe/DSH-PaperReading#<commit-sha>
+```
+
+Restart `dsh web` afterwards; the library panel appears on the left.
+
+### From a local clone
+
+```bash
+git clone https://github.com/Real-WangLe/DSH-PaperReading.git
+cd DSH-PaperReading
+dsh plugin add link:"$(pwd)"
+```
+
+`link:` creates a symlink, so edits take effect on page reload without reinstalling. Use this when working on the source.
+
+Update with `git pull` in the repository, then restart `dsh web`.
+
+### Uninstall
+
+```bash
+dsh plugin remove dsh-paperreading
+```
 
 ## Getting started
 
-Three ways in.
+Open `dsh web` and import a paper in any of these ways:
 
-**① Straight from GitHub** (fastest, no npm account needed)
+- click 导入 in the library and pick a local PDF;
+- paste a direct PDF link or an arXiv link into the same dialog;
+- drag a PDF onto the window.
 
-```bash
-# git address
-dsh plugin --profile web add https://github.com/wuke-luke/DSH-PaperReading
+Pick a paper in the left column to start reading. The first open parses the text, which takes longer for longer papers; progress shows on the card.
 
-# or the prebuilt tarball via jsDelivr (3.3 MB)
-curl -LO https://cdn.jsdelivr.net/gh/wuke-luke/DSH-PaperReading@master/dist/dsh-paperreading-0.6.4.tgz
-dsh plugin --profile web add ./dsh-paperreading-0.6.4.tgz
-```
-
-**② From the market / npm** (once the entry merges; the npm website may 403 on some networks, installing from the registry still works)
-
-```bash
-dsh plugin add dsh-paperreading
-```
-
-> `dsh plugin add` accepts a package name, name@version, a git address, a tarball, or an absolute path. The in-app "install plugin" dialog accepts the same.
-
-**③ From source** (for hacking)
-
-```bash
-git clone https://github.com/wuke-luke/DSH-PaperReading DSH-PaperReading
-cd DSH-PaperReading
-node dev/server.mjs     # standalone preview: http://127.0.0.1:7788/paper-studio/
-```
-
-Wire it into a DSH profile:
-
-```jsonc
-// ~/.dsh/profiles/<profile>/package.json
-{
-  "dependencies": { "dsh-paperreading": "link:D:/path/to/DSH-PaperReading" },
-  "dsh": { "bundles": ["dsh-paperreading"] }
-}
-```
-
-Restart DSH and the **DSH-PaperReading** icon appears in the sidebar.
-
-## Usage
-
-<details open>
-<summary><b>Import &amp; reading</b></summary>
-
-Click **Import** in the left rail: `2410.12345`, `arXiv:2410.12345`, `https://arxiv.org/abs/…` or any `.pdf` URL — or pick a local file / drop it in.
-
-The mouse is for **selecting text** only: zoom with `− / % / +`, **Fit width**, **100%**, or `Ctrl/Cmd + wheel`; use the **horizontal scrollbar** when zoomed in.
-
-</details>
-
-<details>
-<summary><b>Selection translation</b></summary>
-
-Drag over any text → a card appears **next to the cursor**: source above, streaming translation below, with *Ask about this / Add to notes / Copy*.
-
-The text layer is pdf.js's own, so whole lines and paragraphs select naturally. Translation uses a lean prompt plus a local cache — selecting the same snippet again is instant.
-
-</details>
-
-<details>
-<summary><b>Full-text translation</b></summary>
-
-Click **Translate all** and switch to **Bilingual**: a Chinese page on the left, the original on the right.
-
-The Chinese page is not a re-typeset PDF: paragraph boxes, sizes and positions come from extraction, the translation is written back into the same box, and the original is covered with a **background colour sampled from the page** (tinted boxes stay tinted). Type shrinks to fit the block. Zoom never jumps pages — the reader restores the same page and offset.
-
-Quality comes from three things: a **per-paper glossary** (built on the first full translation, then injected into every call), the **section each paragraph belongs to**, and explicit Chinese-prose rules (split long sentences, resolve pronouns, keep logical connectives). **Text inside figures is left alone** (short labels, margin stamps, anything under 7.4pt).
-
-Translation is idempotent: clicking again while running stops it; finished paragraphs are cached; **a different model invalidates the cache** and re-translates.
-
-> For a genuinely re-typeset Chinese PDF use **Re-typeset** (BabelDOC): `winget install --id astral-sh.uv -e`, then `uv tool install --python 3.12 BabelDOC`, plus an OpenAI-compatible API key.
-
-</details>
-
-<details>
-<summary><b>Paper chat</b></summary>
-
-Every question carries a **whole-paper outline** (title, first-page abstract, every section heading and its page) plus the **12 most relevant passages**. Citations like `[p.12]` jump to the page.
-
-Streaming can be stopped at any time, each answer can be copied or regenerated, and the model is selectable below the composer.
-
-</details>
-
-<details>
-<summary><b>Sync &amp; tokens</b></summary>
-
-Settings → Sync: folder / WebDAV / Google Drive / **Baidu Netdisk sync space** (auto-detected local folder, one-click bind).
-
-Three-way merge; conflicts are written as copies under `conflicts/` instead of overwriting your work. A sync runs automatically after a translation finishes.
-
-Each paper shows its accumulated tokens (e.g. `3.6k tok`) in the rail; the data lives in `papers/<id>/usage.json`.
-
-</details>
-
-## Settings
-
-| Option | Notes |
-|---|---|
-| **Model source** | Auto (DSH account, falls back to a direct endpoint) / DSH account / Direct API key. One-click import from the older paper plugin |
-| **Translation style** | Academic / plain / concise — applies to both full-text and selection translation |
-| **Field** | Steers terminology |
-| **Sync** | See above |
-
-## Data &amp; privacy
-
-```
-~/.dsh/paper-studio/
-  library.json            library
-  config.json             settings (API key stays local)
-  papers/<id>/
-    paper.pdf  text.json  zh.json  notes.md
-    chats.json figures.json usage.json babeldoc/
-  .sync/state.json        sync snapshot
-```
-
-PDFs, extracted text, translations, notes and chats stay on your machine; they only leave it if you configure a sync target. API keys never appear in the page source, logs or synced files.
-
-## Architecture
-
-```
-lib/   host side: routes, storage, model gateway, translation, retrieval, sync
-web/   browser side: state + rendering, PDF extraction, design system
-       vendor/ pdf.js, KaTeX
-```
-
-The panel registers a `sidebar.panellist` icon and mounts an iframe in the `main` slot; the host exposes `/paper-studio/*` through `webServer.register` and reuses DSH's connection auth.
+Model and translation style live behind the gear icon. The five settings sections are model, translation, chat, sync and data.
 
 ## Development
 
 ```bash
-node dev/server.mjs       # preview with a stub model
-node dev/api-test.mjs     # 16 API checks
-node dev/sync-test.mjs    # 14 sync checks
-node dev/llm-test.mjs     # model gateway and fallback
-node dev/client-test.mjs  # client bundle registration
-node dev/record.mjs <appUrl> docs/demo.mp4   # recording script lives in upstream dev/
+# static checks, no browser needed
+node dev/static-check.mjs
+node dev/client-test.mjs
+
+# local server with a stub model, no API key needed
+node dev/local-server.mjs &
+
+# full suite, 23 groups
+node dev/verify-all.mjs
 ```
 
-## Known limits
+`dev/local-server.mjs` drives the real handlers with a stub model, so the whole UI path runs without spending quota. Checks that need a real PDF read `dev/fixtures/sample.pdf`, which is not shipped; drop any paper there or point `SAMPLE_PDF` at one.
 
-1. **The bilingual view is an overlay, not re-typesetting** — a shorter translation leaves whitespace inside its block. Use BabelDOC for true re-layout.
-2. A page can be mixed Chinese/English: skipped figure labels and margins stay in English.
-3. Token counts are estimates unless the provider returns usage.
-4. Scanned PDFs have no text layer and need OCR (not built in).
-5. Sync is serial; a large library takes a while on first upload.
+Browser tests drive a real browser over CDP and need either of:
 
-## License
+```bash
+CDP_PORT=9222 node dev/verify-all.mjs
+CDP_STATE=/path/to/state.json node dev/verify-all.mjs   # a file containing {"port": N}
+```
 
-MIT · built on [pdf.js](https://mozilla.github.io/pdf.js/) and [KaTeX](https://katex.org/)
+Selection checks must dispatch real mouse events through CDP's `Input.dispatchMouseEvent`. A synthetic `MouseEvent` cannot create a text selection, so testing selection with one always yields 0 characters.
+
+### Three constraints
+
+1. The loader id in `lib/client.js` must equal `name` in `package.json`. A mismatch makes `dsh web` fail at startup with `bundle <url> loaded without registering`, taking the whole Web UI down. `dev/client-test.mjs` asserts this.
+
+2. All three parts of the textLayer size chain must exist together: `--user-unit` on `.pdf-page`, `--total-scale-factor` and `--text-scale-factor` on `.textLayer`, and `font-size: calc(...)` on the spans. Drop any of them and `calc()` fails, the font size falls back to the inherited 14px, and hit boxes stop matching the printed glyphs. The failure is silent and looks like the fix did not apply.
+
+3. Do not add a `::before` hit tolerance to spans. Measured: with a pseudo-element carrying `content` inside a span, caret resolution across the x axis collapses to offset 0 and a drag starting inside a word selects nothing. The tolerance you need comes from `.textLayer{pointer-events:none}` plus `span{pointer-events:auto}`.
+
+## About the original project
+
+This project is built on [wuke-luke/DSH-PaperReading](https://github.com/wuke-luke/DSH-PaperReading) (0.6.4) under the MIT license; the original copyright notice is kept in [LICENSE](LICENSE).
+
+The original project provides the plugin skeleton, PDF rendering, BabelDOC bilingual reflow, sync and token accounting. On top of that this fork fixed the misaligned selection caused by the PDF text layer not matching the printed glyphs, made selection translation trigger on a button so a stray drag costs nothing, added word snapping, Alt+click paragraph selection, right-click clearing and selection across table gaps, rebuilt page jumping and automatic bookmarks, added a target-language setting and editable prompts, switched paper naming to the file name and added renaming, gave topics nested folders, made model switching apply everywhere, and redesigned the settings panel, the library rail and the composer.

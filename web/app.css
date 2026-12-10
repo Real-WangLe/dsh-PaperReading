@@ -365,6 +365,17 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .page-jump input:focus { border-color: #c2b096; box-shadow: 0 0 0 2px #efe6d5; }
 .page-jump input::placeholder { color: var(--faint); }
 .reader-toolbar .spacer { flex: 1; }
+/* The gap in the middle of the toolbar states the two selection gestures. They
+   were only documented in the settings panel, so they were undiscoverable from
+   the page itself. `flex: 1` centres it in the free space; the text ellipsises
+   rather than pushing the zoom controls out when the reader is narrow. */
+.reader-hint {
+  flex: 1; min-width: 0; text-align: center;
+  font-size: 11.5px; color: var(--faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 12px; user-select: none;
+}
+@media (max-width: 900px) { .reader-hint { display: none; } }
 .seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 6px; overflow: hidden; background: #fffdf9; }
 .seg button { border: 0; background: transparent; padding: 0 9px; height: 25px; font-size: 12px; color: var(--muted); }
 .seg button.on { background: #ece5d7; color: var(--ink); }

@@ -28,6 +28,9 @@ const checks = {
   'app.js: 提示词按分类拆分': app.includes('PROMPT_PANES') && app.includes('prompt-editor-translate'),
   'app.js: 文献可重命名': app.includes('data-paper-rename') && app.includes('data-rename-form'),
   'app.js: 目标语言可配': app.includes('function targetLang()') && idx.includes('id="target-lang"'),
+  'app.js: 工具栏标注划词与 Alt 选段': app.includes('reader-hint')
+    && app.includes('支持划词翻译，Alt+鼠标左键选中整段')
+    && css.includes('.reader-hint'),
   'app.js: 跳转用固定时长动画': app.includes('function smoothScrollTo') && app.includes("scrollBehavior = 'auto'"),
   'app.js: 页码偏移有缓存': app.includes('pageOffsetTable') && app.includes('invalidatePageOffsets'),
   'index.html: 设置侧栏有图标': idx.includes('settings-nav-item') && idx.includes('data-settings-pane="model"')

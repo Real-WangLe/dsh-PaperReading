@@ -853,7 +853,7 @@ function renderToolbar() {
       </label>
       <button class="ghost-btn sm" id="page-jump-go" title="跳到这一页">跳转</button>
     </div>
-    <div class="spacer"></div>
+    <span class="reader-hint" title="选中文字后点「译」翻译；按住 Alt 点一下选中整段">支持划词翻译，Alt+鼠标左键选中整段</span>
     ${state.view === 'pdf' ? '<div class="group pdf-zoom">'
       + '<button class="icon-btn sm" data-zoom="out" title="缩小">−</button>'
       + '<span id="zoom-label">' + Math.round((state.pdf.fit || 1) * (state.pdf.zoom || 1) * 100) + '%</span>'
@@ -3233,8 +3233,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (0.7.0), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v0.7.0", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.0), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.0", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''
