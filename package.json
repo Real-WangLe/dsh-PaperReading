@@ -18,8 +18,7 @@
     "README.en.md",
     "LICENSE",
     "docs/logo.svg",
-    "docs/icon.png",
-    "docs/screenshot-overview.png"
+    "docs/icon.png"
   ],
   "dsh": {
     "bundle": {
@@ -48,11 +47,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Real-WangLe/DSH-PaperReading.git"
+    "url": "git+https://github.com/Real-WangLe/dsh-PaperReading.git"
   },
-  "homepage": "https://github.com/Real-WangLe/DSH-PaperReading#readme",
+  "homepage": "https://github.com/Real-WangLe/dsh-PaperReading#readme",
   "bugs": {
-    "url": "https://github.com/Real-WangLe/DSH-PaperReading/issues"
+    "url": "https://github.com/Real-WangLe/dsh-PaperReading/issues"
   },
   "author": "Real-WangLe",
   "contributors": [

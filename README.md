@@ -20,10 +20,6 @@
   <img alt="pdf" src="https://img.shields.io/badge/PDF-pdf.js-6b6455" />
 </p>
 
-<p align="center">
-  <img src="docs/screenshot-overview.png" width="100%" alt="DSH-PaperReading 界面：左栏文献库、中间中英对照、右栏伴读对话" />
-</p>
-
 ## 是什么
 
 DSH-PaperReading 是 DeepSeek Harness 的论文阅读插件。它把 PDF 论文、翻译、笔记和 AI 对话放在同一个界面里：左边是文献库，中间是原文与译文对照，右边是伴读对话和笔记。选中一段就能翻译，提问时模型读的是当前这篇论文的正文，回答带页码引用。
@@ -35,7 +31,6 @@ DSH-PaperReading 是 DeepSeek Harness 的论文阅读插件。它把 PDF 论文�
 ### 阅读
 
 - **双栏对照**：原文页与译文页并排，共享滚动位置。
-- **页码跳转**：输入页码回车即到，工具栏实时显示「当前页/总页 · 段数」。跳转走固定时长的动画，跨 40 页约 0.4 秒。
 - **自动书签**：每篇论文记住上次读到哪儿，重新打开回到原页。
 - **缩放**：适应宽度、实际大小、手动加减。
 - **重排译版**：BabelDOC 重排后的双语 PDF 可与原始 PDF 切换。
@@ -60,17 +55,14 @@ DSH-PaperReading 是 DeepSeek Harness 的论文阅读插件。它把 PDF 论文�
 ### 伴读对话
 
 - **带页码引用**：回答依据原文，并标出出处页码，点页码跳到对应页。
-- **引用条**：选中的原文显示在输入框上方，随消息一起发出去，对话记录里也保留。
 - **记忆轮数**：8 到 64 轮可调，默认 16。
-- **图片消息**：截图可以粘贴、拖入或选择上传，随提问一起发给模型。
-- **模型切换统一**：换模型同时作用于对话、全文翻译、划词翻译三处。
+- **复用 dsh 模型配置**：直接使用 dsh 里已配好的模型与账号，不需要在插件里另填密钥。
 
 ### 文献库
 
 - **导入**：本地 PDF 文件、PDF 直链、arXiv 链接。导入后以文件名命名，再按需改名。
 - **重命名**：卡片上的铅笔按钮就地编辑标题，Esc 取消。
 - **专题树**：支持子文件夹，拖拽移动文献，删除专题时保留其中文献。
-- **折叠**：点「全部文献」收起或展开整棵树。
 
 ### 其它
 
@@ -82,18 +74,10 @@ DSH-PaperReading 是 DeepSeek Harness 的论文阅读插件。它把 PDF 论文�
 
 ## 安装
 
-插件没有构建步骤。`lib/` 与 `web/` 目录里就是运行时代的代码，装完直接可用，不需要编译或 `pnpm install`。
-
 ### 方式一：从 GitHub 安装
 
 ```bash
-dsh plugin add github:Real-WangLe/DSH-PaperReading
-```
-
-需要锁定到某个提交时加 `#<sha>`：
-
-```bash
-dsh plugin add github:Real-WangLe/DSH-PaperReading#<commit-sha>
+dsh plugin add github:Real-WangLe/dsh-PaperReading
 ```
 
 装好后重启 `dsh web`，左栏会出现「文献库」面板。
@@ -101,14 +85,12 @@ dsh plugin add github:Real-WangLe/DSH-PaperReading#<commit-sha>
 ### 方式二：拉源码到本地，按路径安装
 
 ```bash
-git clone https://github.com/Real-WangLe/DSH-PaperReading.git
-cd DSH-PaperReading
+git clone https://github.com/Real-WangLe/dsh-PaperReading.git
+cd dsh-PaperReading
 dsh plugin add link:"$(pwd)"
 ```
 
-`link:` 是符号链接，改完源码刷新页面即生效，不用重装。适合作者在本地迭代。
-
-需要更新时在仓库目录里 `git pull`，重启 `dsh web`。
+`link:` 是符号链接，改完源码刷新页面即生效，不用重装。需要更新时在仓库目录里 `git pull`，重启 `dsh web`。
 
 ### 卸载
 
@@ -142,27 +124,17 @@ node dev/local-server.mjs &
 node dev/verify-all.mjs
 ```
 
-`dev/local-server.mjs` 用 stub 模型跑真实 handler，整条 UI 链路都能跑通，不需要额度。需要真实 PDF 的检查读 `dev/fixtures/sample.pdf`，这个文件不随仓库分发，可以放任意一篇论文进去，或用 `SAMPLE_PDF` 指定路径。
-
-浏览器测试通过 CDP 驱动真实浏览器，需要下面任一条件：
-
-```bash
-CDP_PORT=9222 node dev/verify-all.mjs          # 直接给端口
-CDP_STATE=/path/to/state.json node dev/verify-all.mjs   # 给含 {"port": N} 的状态文件
-```
-
-选区的检查必须用 CDP 的 `Input.dispatchMouseEvent` 发真实鼠标事件。合成的 `MouseEvent` 产生不了文本选区，用它测划词永远得到 0 个字符。
-
-### 三条约束
-
-1. `lib/client.js` 的 loader id 必须等于 `package.json` 的 `name`。不一致会让 `dsh web` 启动时报 `bundle <url> loaded without registering`，整个 Web UI 起不来。`dev/client-test.mjs` 断言的正是这一条。
-
-2. textLayer 尺寸链三段必须同时存在：`.pdf-page` 上的 `--user-unit`、`.textLayer` 上的 `--total-scale-factor` / `--text-scale-factor`、span 上的 `font-size: calc(...)`。少任何一段，`calc()` 失效，字号退回继承值 14px，划词命中框和印刷字形脱钩。这种失败是静默的，看起来像「修复没生效」。
-
-3. 不要给 span 加 `::before` 命中容差。实测 span 内有带 `content` 的伪元素时，整条 x 轴的 caret 解析会塌到 offset 0，从词内起拖选中 0 个字符。需要的容差由 `.textLayer{pointer-events:none}` 与 `span{pointer-events:auto}` 提供。
-
 ## 关于原项目
 
 本项目基于 [wuke-luke/DSH-PaperReading](https://github.com/wuke-luke/DSH-PaperReading)（0.6.4）二次开发，遵循 MIT 协议，原作者版权声明保留在 [LICENSE](LICENSE) 中。
 
-原项目提供了插件骨架、PDF 渲染、BabelDOC 双语重排、同步与 token 记账这些基础能力。本仓库在此基础上补齐了 PDF 文字层与印刷字形对不齐导致的划词错位，把划词改成选中后点按钮触发以节省额度，增加了词边界吸附、Alt+点击整段、右键清空、表格空隙选择这些选区操作，重做了页码跳转与自动书签，加入了目标语言设置与可编辑的提示词，把文献命名改成以文件名为准并支持重命名，专题支持了子文件夹，统一了模型切换的作用范围，并重新设计了设置面板、文献库与输入框的界面。
+原项目提供了插件骨架、PDF 渲染、BabelDOC 双语重排、同步与 token 记账这些基础能力，本仓库在此基础上做了下面这些改动：
+
+| 方面 | 原项目 | 本仓库 |
+|---|---|---|
+| 阅读 | 双栏对照、缩放、BabelDOC 重排译版 | 增加页码跳转与页码指示、每篇自动书签；跳转改用固定时长动画，跨 40 页约 0.4 秒 |
+| 划词 | 选中即翻译；文字层与印刷字形对不齐，命中框错位 | 修正文字层尺寸链；改为选中后点按钮翻译；增加词边界吸附、Alt+点击整段、右键清空、表格空隙选择、超时提示 |
+| 翻译 | 整页对照，提示词内置不可改 | 增加目标语言（简中、英、日、韩，译文按语言分存）、四段可编辑提示词、按段缓存、术语表 |
+| 对话 | 伴读对话 | 增加引用条、图片消息、记忆轮数可调（8 至 64）；模型改为复用 dsh 已配置的模型 |
+| 文献库 | 专题树、拖拽移动 | 命名改为以文件名为准并支持就地重命名，专题支持子文件夹，「全部文献」可折叠 |
+| 界面 | 上游原样 | 设置面板分五类重排，文献库卡片与工具行重做，输入框照 dsh 的排布重新布局 |
