@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>DSH-PaperReading</title>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+<link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <!-- ── Top bar ─────────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="btn-sidebar" title="收起/展开文献库" aria-label="收起或展开文献库">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="translate(1.45 1.55) scale(0.209)">
+              <path d="M69.35 0.00 L70.21 0.12 L70.70 0.61 L71.79 4.03 L73.26 5.86 L74.73 6.84 L77.41 7.94 L80.10 10.26 L81.20 12.45 L81.44 13.92 L83.03 12.45 L85.71 10.99 L88.28 10.38 L91.70 10.38 L93.16 10.01 L95.24 8.79 L98.05 6.11 L99.27 6.35 L100.00 7.57 L99.76 10.87 L98.66 15.02 L97.56 17.34 L95.73 19.90 L93.16 22.22 L90.23 23.93 L86.94 25.03 L84.25 25.40 L83.88 25.76 L83.76 28.69 L83.03 33.33 L81.81 37.97 L79.85 43.22 L77.90 47.25 L75.09 52.01 L71.67 56.78 L69.72 58.97 L70.57 59.83 L73.14 60.56 L78.63 63.00 L79.24 63.98 L78.88 65.81 L78.14 66.54 L76.92 67.03 L72.41 67.64 L65.81 67.16 L62.15 65.93 L58.12 68.99 L52.38 71.79 L45.42 73.38 L37.24 73.75 L30.77 72.89 L24.54 70.94 L18.56 67.77 L12.82 63.37 L8.42 58.73 L4.76 53.36 L2.81 49.33 L1.59 45.91 L0.00 37.97 L0.00 30.65 L1.10 25.03 L3.42 19.41 L7.33 13.68 L10.74 10.38 L13.92 8.18 L16.61 6.84 L20.15 5.62 L26.50 4.64 L31.87 4.64 L36.87 5.25 L46.03 2.20 L49.08 1.83 L51.65 1.95 L52.99 2.44 L53.48 3.17 L51.04 4.88 L49.82 6.72 L49.69 8.79 L50.79 10.87 L56.90 15.38 L65.08 23.69 L67.64 25.89 L71.55 28.21 L73.26 28.57 L73.75 27.84 L74.85 23.69 L74.24 22.95 L72.53 21.86 L70.21 19.54 L68.99 17.83 L67.64 15.14 L66.67 11.11 L66.54 7.20 L66.91 4.76 L68.50 0.73ZM54.21 29.30 L52.87 29.67 L51.89 30.65 L51.77 31.62 L52.87 32.48 L55.56 32.84 L57.14 34.19 L57.39 34.92 L57.14 38.58 L57.88 40.54 L59.58 42.12 L61.42 42.98 L63.86 42.98 L65.93 42.12 L66.42 41.51 L66.06 39.56 L65.08 37.73 L61.90 33.33 L58.36 30.28 L56.29 29.43Z" stroke-width="5" />
+            </g>
+            <path d="M4.9 15.55c2.55-1 4.85-.9 6.45.5 1.6-1.4 3.9-1.5 6.45-.5v4.25c-2.55-1-4.85-.9-6.45.5-1.6-1.4-3.9-1.5-6.45-.5z" />
+            <path d="M11.35 16v4.3" stroke-width="0.9" />
+          </svg>
+        </span>
+        <span class="brand-text">DSH-PaperReading</span>
+      </div>
+      <span class="crumb" id="crumb"></span>
+    </div>
+    <div class="topbar-right">
+      <!-- Reading mode: 原文 / 对照. Orthogonal to PDF variant below, so it owns
+           the segmented look; the variant control is deliberately quieter. -->
+      <div class="mode-switch" id="mode-switch" role="tablist" aria-label="对照模式">
+        <button data-mode="source" role="tab">原文</button>
+        <button data-mode="dual" role="tab" aria-selected="true">对照</button>
+      </div>
+      <span class="variant-slot" id="variant-slot"></span>
+      <!-- One translate entry. The three ways to translate used to be three
+           separate buttons (全文翻译 / 翻译全文 / 重排翻译) that read alike and
+           did different things; they are rows of this menu now. -->
+      <div class="translate-split" id="translate-split">
+        <button class="ghost-btn translate-main" id="btn-translate-all" title="翻译整篇（再点一次停止）">
+          <svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 5c0 4-2 7-4.5 8.5M6 9c1.2 2.4 3 4 5 5"/><path d="M13 19l4-9 4 9M14.5 16h5"/></svg>
+          <span id="translate-label">翻译全文</span>
+        </button>
+        <button class="ghost-btn translate-caret" id="btn-translate-menu" aria-haspopup="menu" aria-expanded="false" title="其他翻译方式" aria-label="其他翻译方式">
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+        <div class="translate-menu" id="translate-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-translate="missing">
+            <span>只译未译段落</span><em>跳过已译，最省额度</em>
+          </button>
+          <button type="button" role="menuitem" data-translate="redo">
+            <span>全部重译</span><em>忽略已有译文，从头再来</em>
+          </button>
+          <button type="button" role="menuitem" data-translate="babeldoc">
+            <span>重排译版</span><em>BabelDOC 重排版式，保留公式与双栏</em>
+          </button>
+          <button type="button" role="menuitem" data-translate="retranslate" id="menu-retranslate" hidden>
+            <span>换模型重译</span><em>现有译文来自另一个模型</em>
+          </button>
+          <button type="button" role="menuitem" data-translate="stop" id="menu-stop" hidden>
+            <span>停止翻译</span><em>已译完的段落会保存</em>
+          </button>
+          <button type="button" role="menuitem" data-translate="export">
+            <span>导出对照</span><em>原文 + 译文，Markdown</em>
+          </button>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-settings" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Body ────────────────────────────────────────────────────────── -->
+  <div class="body">
+
+    <!-- Library rail -->
+    <aside class="rail" id="rail">
+      <div class="rail-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="search" type="search" placeholder="搜索标题、作者、笔记…" autocomplete="off" />
+      </div>
+      <div class="rail-head">
+        <span class="rail-title">文献库</span>
+        <div class="rail-actions">
+          <button class="rail-btn" id="btn-new-folder" title="新建专题">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5H10l2 2h6.5A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+            专题
+          </button>
+          <button class="rail-btn accent" id="btn-import" title="导入论文：本地 PDF、arXiv 或任意 PDF 链接">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v10M8 11l4 4 4-4"/><path d="M5 18.5h14"/></svg>
+            导入
+          </button>
+        </div>
+      </div>
+      <form class="new-folder-row" id="new-folder-form" hidden>
+        <input id="new-folder-name" type="text" placeholder="专题名称，例如 RSI 方向" autocomplete="off" maxlength="40" />
+        <button class="primary-btn sm" type="submit">创建</button>
+        <button class="link-btn" type="button" id="new-folder-cancel">取消</button>
+      </form>
+      <div class="rail-list" id="library-list"></div>
+      <div class="rail-foot">
+        <!-- Only the count here. The model name used to sit beside it and wrapped
+             onto a second line whenever the route id was long, which made the
+             footer look broken for no information gain: the model is chosen in
+             the chat rail and shown there. -->
+        <span id="lib-stat">—</span>
+      </div>
+    </aside>
+
+    <div class="split" id="split-rail" role="separator" aria-orientation="vertical" aria-label="调整文献库宽度" title="拖动调整文献库宽度，双击复位"></div>
+
+    <!-- Reading surface -->
+    <main class="reader" id="reader">
+      <div class="reader-scroll" id="reader-scroll"></div>
+      <div class="empty" id="empty">
+        <div class="empty-card">
+          <svg class="empty-art" viewBox="0 0 160 128" aria-hidden="true">
+            <g fill="none" stroke="#8c2f39" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(30 14) scale(1.04)">
+                <path d="M69.35 0.00 L70.21 0.12 L70.70 0.61 L71.79 4.03 L73.26 5.86 L74.73 6.84 L77.41 7.94 L80.10 10.26 L81.20 12.45 L81.44 13.92 L83.03 12.45 L85.71 10.99 L88.28 10.38 L91.70 10.38 L93.16 10.01 L95.24 8.79 L98.05 6.11 L99.27 6.35 L100.00 7.57 L99.76 10.87 L98.66 15.02 L97.56 17.34 L95.73 19.90 L93.16 22.22 L90.23 23.93 L86.94 25.03 L84.25 25.40 L83.88 25.76 L83.76 28.69 L83.03 33.33 L81.81 37.97 L79.85 43.22 L77.90 47.25 L75.09 52.01 L71.67 56.78 L69.72 58.97 L70.57 59.83 L73.14 60.56 L78.63 63.00 L79.24 63.98 L78.88 65.81 L78.14 66.54 L76.92 67.03 L72.41 67.64 L65.81 67.16 L62.15 65.93 L58.12 68.99 L52.38 71.79 L45.42 73.38 L37.24 73.75 L30.77 72.89 L24.54 70.94 L18.56 67.77 L12.82 63.37 L8.42 58.73 L4.76 53.36 L2.81 49.33 L1.59 45.91 L0.00 37.97 L0.00 30.65 L1.10 25.03 L3.42 19.41 L7.33 13.68 L10.74 10.38 L13.92 8.18 L16.61 6.84 L20.15 5.62 L26.50 4.64 L31.87 4.64 L36.87 5.25 L46.03 2.20 L49.08 1.83 L51.65 1.95 L52.99 2.44 L53.48 3.17 L51.04 4.88 L49.82 6.72 L49.69 8.79 L50.79 10.87 L56.90 15.38 L65.08 23.69 L67.64 25.89 L71.55 28.21 L73.26 28.57 L73.75 27.84 L74.85 23.69 L74.24 22.95 L72.53 21.86 L70.21 19.54 L68.99 17.83 L67.64 15.14 L66.67 11.11 L66.54 7.20 L66.91 4.76 L68.50 0.73ZM54.21 29.30 L52.87 29.67 L51.89 30.65 L51.77 31.62 L52.87 32.48 L55.56 32.84 L57.14 34.19 L57.39 34.92 L57.14 38.58 L57.88 40.54 L59.58 42.12 L61.42 42.98 L63.86 42.98 L65.93 42.12 L66.42 41.51 L66.06 39.56 L65.08 37.73 L61.90 33.33 L58.36 30.28 L56.29 29.43Z" stroke-width="1.9" />
+              </g>
+              <path d="M4.9 15.55c2.55-1 4.85-.9 6.45.5 1.6-1.4 3.9-1.5 6.45-.5v4.25c-2.55-1-4.85-.9-6.45.5-1.6-1.4-3.9-1.5-6.45-.5z" stroke-width="2.1" fill="#fffdf8" transform="translate(35 20) scale(4.1)" />
+              <path d="M11.35 16v4.3" stroke-width="1.8" transform="translate(35 20) scale(4.1)" />
+            </g>
+            <g fill="#b08324">
+              <circle cx="132" cy="30" r="2.6" opacity=".42" />
+              <circle cx="26" cy="42" r="2" opacity=".3" />
+              <circle cx="138" cy="84" r="1.8" opacity=".26" />
+            </g>
+          </svg>
+          <h1>把论文放进来，开始精读</h1>
+          <p class="empty-sub">拖入 PDF 文件，或粘贴 arXiv 编号 / PDF 直链。</p>
+          <div class="drop" id="drop">
+            <div class="drop-inner">
+              <strong>拖拽 PDF 到这里</strong>
+              <span>或 <button class="link-btn" id="btn-browse">选择本地文件</button></span>
+            </div>
+          </div>
+          <form class="url-row" id="url-form">
+            <input id="url-input" type="text" placeholder="arXiv:2410.12345 / https://arxiv.org/abs/… / https://…/paper.pdf" spellcheck="false" />
+            <button class="primary-btn" type="submit">导入</button>
+          </form>
+          <div class="empty-hint" id="empty-hint"></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="split" id="split-side" role="separator" aria-orientation="vertical" aria-label="调整右栏宽度" title="拖动调整右栏宽度，双击复位"></div>
+
+    <!-- Right rail: chat / notes / figures -->
+    <aside class="side" id="side">
+      <div class="side-tabs" role="tablist">
+        <button data-tab="chat" class="active" role="tab">伴读对话</button>
+        <button data-tab="notes" role="tab">笔记</button>
+        <button data-tab="figures" role="tab">框架图</button>
+        <button data-tab="discover" role="tab">发现</button>
+      </div>
+      <section class="pane" data-pane="chat">
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-starters" id="chat-starters"></div>
+        <form class="composer" id="chat-form">
+          <div class="composer-box">
+            <!-- Images staged for the next message. They upload as soon as they
+                 are added, so sending costs no extra round trip and a failed
+                 upload is visible before the user types anything. -->
+            <div class="composer-shots" id="chat-shots" hidden></div>
+            <!-- The passage the next question is about. It replaces the old
+                 引用选区 checkbox: a tick meant "attach the last selection",
+                 which the rail never showed, so the only way to know whether a
+                 message would carry the quote was to send it and look. -->
+            <div class="composer-quote" id="chat-quote" hidden>
+              <span class="composer-quote-tag">引用</span>
+              <span class="composer-quote-text" id="chat-quote-text"></span>
+              <button type="button" class="composer-quote-x" id="chat-quote-clear" title="不再引用这段" aria-label="不再引用这段">×</button>
+            </div>
+            <textarea id="chat-input" rows="1" placeholder="就这篇论文提问，回答会带页码…（可粘贴截图）"></textarea>
+            <!-- One control row, in the shape DSH's own composer uses: attach
+                 pinned to the left edge, and the model plus send pinned to the
+                 right edge as one group. 新对话 moved into the model cluster so
+                 the row has two anchors instead of four items spread across it. -->
+            <div class="composer-actions">
+              <button type="button" class="attach-btn" id="chat-attach" title="添加图片（也可以直接粘贴或拖进来）" aria-label="添加图片">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <input type="file" id="chat-file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+              <div class="composer-right">
+                <button type="button" class="link-btn" id="chat-clear" title="开始一段新对话">新对话</button>
+                <!-- A button + custom menu rather than a <select>: native
+                     <optgroup> rendering is OS-dependent and cannot carry the
+                     provider header / check mark treatment DSH itself uses.
+                     The model sits last before send, as in DSH: the row reads
+                     "+ … 新对话 · model · send" with the commit action at the
+                     edge. -->
+                <div class="model-pick" id="model-pick">
+                  <button type="button" class="model-trigger" id="model-trigger" aria-haspopup="menu" aria-expanded="false" title="对话使用的模型">
+                    <span id="model-trigger-label">默认模型</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+                  </button>
+                  <div class="model-menu" id="model-menu" role="menu" hidden></div>
+                </div>
+                <!-- One button, two states: 发送 while idle, 停止 while a reply
+                     is streaming. The glyph is replaced by updateSendButton. -->
+                <button type="submit" class="send-btn" id="chat-send" title="发送 (Enter)" aria-label="发送">
+                  <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
+                  <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="pane" data-pane="notes" hidden>
+        <div class="notes-bar">
+          <div class="notes-tools">
+            <button class="ghost-btn sm" id="notes-preview-toggle">预览</button>
+            <button class="ghost-btn sm" id="notes-export">导出 .md</button>
+          </div>
+          <span class="save-state" id="notes-state">已保存</span>
+        </div>
+        <textarea class="notes-editor" id="notes-editor" placeholder="写下你的理解、疑问、可复用的想法…&#10;&#10;从原文选中一段，右键菜单里可以「记入笔记」。"></textarea>
+        <article class="notes-preview markdown" id="notes-preview" hidden></article>
+      </section>
+
+      <section class="pane" data-pane="figures" hidden>
+        <!-- Three kinds, one entry point: they all call generateFigure(kind) and
+             differ only in the prompt, so a select + 生成 replaces three buttons
+             whose labels gave no hint which to pick. -->
+        <div class="fig-bar">
+          <select id="fig-kind" class="fig-kind" title="选择生成什么图">
+            <option value="framework">框架图 · 输入→模块→输出</option>
+            <option value="concept">论证地图 · 论点与证据关系</option>
+            <option value="compare">方法对照 · 与相关方法比差异</option>
+          </select>
+          <button class="ghost-btn sm" id="fig-generate">生成</button>
+        </div>
+        <div class="fig-body" id="fig-body">
+          <p class="fig-hint">模型先读懂方法再画图：从输入、核心模块到输出，生成可编辑、可导出的矢量图。</p>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="discover" hidden>
+        <div class="fig-bar discover-bar">
+          <button class="ghost-btn sm" id="discover-refresh">刷新推荐</button>
+          <span class="discover-status" id="discover-status"></span>
+        </div>
+        <div class="discover-body" id="discover-body"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Floating bits -->
+  <div class="toast" id="toast" hidden></div>
+  <div class="progress-bar" id="progress" hidden><i></i><span></span></div>
+
+  <div class="modal" id="settings" hidden>
+    <div class="modal-card settings-card">
+      <header class="modal-head">
+        <h2>设置</h2>
+        <button class="icon-btn" id="settings-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="settings-split">
+        <nav class="settings-nav" aria-label="设置分类">
+          <button type="button" class="settings-nav-item" data-settings-pane="model" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            <span>模型</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-pane="translate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.5 6c0 5-2 8-4.5 10M6 12c1.5 2.5 3.5 4 6 5"/><path d="M13 20l4-10 4 10M14.5 16.5h5"/></svg>
+            <span>翻译</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-pane="chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a3 3 0 0 1-3 3H9l-4 3V7a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v8z"/><path d="M9 10h6M9 13.5h4"/></svg>
+            <span>对话</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-pane="sync">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 13.5-4M20 14a8 8 0 0 1-13.5 4"/><path d="M17 3v4h-4M7 21v-4h4"/></svg>
+            <span>同步</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-pane="about">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>
+            <span>数据</span>
+          </button>
+        </nav>
+        <div class="modal-body settings-body">
+          <section class="settings-pane" data-pane-for="model">
+            <header class="settings-pane-head">
+              <h3>模型</h3>
+              <p>连哪个模型、走哪条通道</p>
+            </header>
+            <section class="field">
+              <label>模型来源</label>
+              <div class="seg wide" id="llm-mode">
+              <button data-mode="host">DSH 账号</button>
+              <button data-mode="http">第三方模型</button>
+              </div>
+              <p class="field-hint" id="llm-current">正在读取…</p>
+            </section>
+            <section class="field" id="http-fields">
+              <label>Base URL</label>
+              <input id="cfg-baseurl" placeholder="https://api.deepseek.com/v1" spellcheck="false" />
+              <label>API Key</label>
+              <input id="cfg-apikey" type="password" placeholder="sk-…（只保存在本机）" autocomplete="off" />
+              <label>模型名</label>
+              <input id="cfg-model" placeholder="deepseek-chat" spellcheck="false" />
+              <div class="sync-actions">
+              <button class="ghost-btn sm" id="settings-import-key">从「论文伴读」导入 Key</button>
+              <span class="field-hint" id="import-key-hint"></span>
+              </div>
+            </section>
+            <section class="field">
+              <label>连接检查</label>
+              <div class="sync-actions">
+                <button type="button" class="ghost-btn sm" id="settings-test">测试模型</button>
+                <span class="field-hint" id="settings-test-state"></span>
+              </div>
+              <p class="field-hint">用当前的模型来源发一句话，确认地址、Key 与模型名都能用。</p>
+            </section>
+            </section>
+          <section class="settings-pane" data-pane-for="translate" hidden>
+            <header class="settings-pane-head">
+              <h3>翻译</h3>
+              <p>译成什么样</p>
+            </header>
+            <section class="field">
+              <label>翻译风格</label>
+              <div class="seg wide" id="translate-style">
+              <button data-style="academic">学术</button>
+              <button data-style="plain">通俗</button>
+              <button data-style="concise">简洁</button>
+              </div>
+              <p class="field-hint">影响全文翻译与划词翻译：学术＝术语准确、贴近原文；通俗＝大白话讲清楚；简洁＝只留核心信息。</p>
+            </section>
+            <section class="field">
+              <label>划词翻译</label>
+              <div class="seg wide" id="selection-mode">
+              <button data-selection="button">选中后点按钮</button>
+              <button data-selection="auto">选中即翻译</button>
+              </div>
+              <p class="field-hint">「选中后点按钮」：拖选只浮出原文和「译」按钮，点了才请求模型，误拖不会白花额度。「选中即翻译」：选中就立刻翻译。</p>
+            </section>
+            <section class="field">
+              <label>目标语言</label>
+              <div class="seg wide" id="target-lang">
+                <button data-lang="zh">简体中文</button>
+                <button data-lang="en">English</button>
+                <button data-lang="ja">日本語</button>
+                <button data-lang="ko">한국어</button>
+              </div>
+              <p class="field-hint">全文翻译与划词翻译都译成这个语言。切换后已译的段落按语言分别保存，切回来还在。</p>
+            </section>
+            <section class="field">
+              <label>领域（影响术语译法）</label>
+              <input id="cfg-discipline" placeholder="例如：计算机视觉 / 强化学习 / 机器人" />
+            </section>
+            <section class="field is-block">
+              <label>翻译提示词</label>
+              <p class="field-hint">这三段是翻译时真正发给模型的指令。文本会原样使用，其中 <code>{{target}}</code>、<code>{{style}}</code>、<code>{{discipline}}</code>、<code>{{glossary}}</code> 由程序按上面的设置替换。</p>
+              <div class="prompt-editor" id="prompt-editor-translate"></div>
+            </section>
+            </section>
+          <section class="settings-pane" data-pane-for="chat" hidden>
+            <header class="settings-pane-head">
+              <h3>对话</h3>
+              <p>带多少历史、指令怎么写</p>
+            </header>
+            <section class="field">
+              <label>对话记忆轮数</label>
+              <input id="cfg-history-turns" type="number" min="8" max="64" step="1" placeholder="16" />
+              <p class="field-hint">每次提问带多少轮历史一起发给模型，8–64 轮，默认 16。越多越连贯，也越费 token。</p>
+            </section>
+            <section class="field is-block">
+              <label>对话提示词</label>
+              <p class="field-hint">右侧对话的指令。<code>{{title}}</code>、<code>{{authors}}</code>、<code>{{year}}</code> 会替换成文献信息，检索到的原文片段与章节概览由程序追加在后面。插件只读这里的文字与当前论文，不读取你电脑上的任何其他文件。</p>
+              <div class="prompt-editor" id="prompt-editor-chat"></div>
+            </section>
+            </section>
+          <section class="settings-pane" data-pane-for="sync" hidden>
+            <header class="settings-pane-head">
+              <h3>同步</h3>
+              <p>换设备后接着用</p>
+            </header>
+            <section class="field is-block">
+              <label>同步方式</label>
+              <div class="sync-picker" id="sync-kind">
+                <button type="button" class="sync-option" data-kind="folder">
+                  <span class="sync-option-name">文件夹</span>
+                  <span class="sync-option-hint">OneDrive / 坚果云等已在同步的目录</span>
+                </button>
+                <button type="button" class="sync-option" data-kind="webdav">
+                  <span class="sync-option-name">WebDAV</span>
+                  <span class="sync-option-hint">坚果云、NAS 等支持 WebDAV 的服务</span>
+                </button>
+                <button type="button" class="sync-option" data-kind="gdrive">
+                  <span class="sync-option-name">Google Drive</span>
+                  <span class="sync-option-hint">需要自建 OAuth 应用</span>
+                </button>
+                <button type="button" class="sync-option" data-kind="baidu">
+                  <span class="sync-option-name">百度网盘</span>
+                  <span class="sync-option-hint">本机同步空间，或开放平台应用</span>
+                </button>
+              </div>
+              <p class="field-hint" id="sync-hint">文献库、笔记、译文、对话会同步过去，换设备只要绑定同一个目标。</p>
+
+              <div class="sync-panel" id="sync-fields-folder">
+                <label class="sync-label">同步目录</label>
+                <input id="sync-root" placeholder="例如 D:\OneDrive\paper-studio" spellcheck="false" />
+                <p class="field-hint">最省事的方式：指向 OneDrive / 坚果云 / iCloud 桌面端已经在同步的目录。</p>
+              </div>
+
+              <div class="sync-panel" id="sync-fields-webdav" hidden>
+                <label class="sync-label">服务器地址</label>
+                <input id="sync-webdav-url" placeholder="https://dav.jianguoyun.com/dav/paper-studio/" spellcheck="false" />
+                <label class="sync-label">账号</label>
+                <input id="sync-webdav-user" placeholder="坚果云用邮箱" spellcheck="false" />
+                <label class="sync-label">应用密码</label>
+                <input id="sync-webdav-pass" type="password" placeholder="在服务商后台生成的应用密码" autocomplete="off" />
+              </div>
+
+              <div class="sync-panel" id="sync-fields-gdrive" hidden>
+                <label class="sync-label">OAuth Client ID</label>
+                <input id="sync-gdrive-id" placeholder="Google Cloud 控制台 → 桌面应用" spellcheck="false" />
+                <label class="sync-label">Client Secret</label>
+                <input id="sync-gdrive-secret" type="password" placeholder="Client Secret" autocomplete="off" />
+                <p class="field-hint">回调地址填 <code id="sync-redirect">http://127.0.0.1:7357/oauth/callback</code>，保存后点下面的绑定。</p>
+                <button type="button" class="ghost-btn sm" id="sync-connect-gdrive">绑定 Google 账号</button>
+              </div>
+
+              <div class="sync-panel" id="sync-fields-baidu" hidden>
+                <p class="field-hint" id="baidu-local-status">正在检测本机的百度网盘同步空间…</p>
+                <button type="button" class="ghost-btn sm" id="sync-baidu-local" disabled>使用本机百度网盘文件夹</button>
+                <p class="field-hint">推荐用上面这个：在百度网盘客户端开启「同步空间」，插件把文件写进去，客户端自己上传。</p>
+                <details class="sync-advanced">
+                  <summary>开放平台接口（一般用不到）</summary>
+                  <p class="field-hint">需要自己在百度开放平台注册企业应用。</p>
+                  <label class="sync-label">AppKey</label>
+                  <input id="sync-baidu-key" placeholder="AppKey" spellcheck="false" />
+                  <label class="sync-label">SecretKey</label>
+                  <input id="sync-baidu-secret" type="password" placeholder="SecretKey" autocomplete="off" />
+                  <p class="field-hint">回调填 <code id="sync-redirect-baidu">http://127.0.0.1:7357/oauth/callback</code>，目录默认 /apps/&lt;应用名&gt;/paper-studio。</p>
+                  <button type="button" class="ghost-btn sm" id="sync-connect-baidu">绑定百度账号</button>
+                </details>
+              </div>
+            </section>
+
+            <section class="field">
+              <label>同步内容</label>
+              <label class="check-line" for="sync-pdf">
+                <input type="checkbox" id="sync-pdf" />
+                <span>同时同步 PDF 原件</span>
+              </label>
+              <p class="field-hint">PDF 体积大，默认只同步笔记、译文、对话与元数据。</p>
+              <div class="sync-actions">
+                <button type="button" class="ghost-btn sm" id="sync-test">测试连接</button>
+                <button type="button" class="ghost-btn sm" id="sync-run">立即同步</button>
+                <span class="save-state" id="sync-state">未配置</span>
+              </div>
+            </section>
+          </section>
+          <section class="settings-pane" data-pane-for="about" hidden>
+            <header class="settings-pane-head">
+              <h3>数据</h3>
+              <p>文件放在哪</p>
+            </header>
+            <section class="field is-block">
+              <label>数据目录</label>
+              <p class="mono" id="cfg-datadir">—</p>
+              <p class="field-hint">插件版本 <span id="plugin-version">—</span></p>
+            </section>
+            </section>
+            </div>
+      </div>
+      <footer class="modal-foot">
+        <span class="field-hint" id="settings-foot-hint"></span>
+        <button class="primary-btn" id="settings-save">保存</button>
+      </footer>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden />
+
+  <div class="modal" id="fig-modal" hidden>
+    <div class="modal-card fig-modal-card">
+      <header class="modal-head">
+        <h2 id="fig-modal-title">框架图</h2>
+        <button class="icon-btn" id="fig-modal-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="fig-modal-body"></div>
+      <footer class="modal-foot">
+        <span class="field-hint">矢量图由论文内容生成，可导出后放进 slides 或笔记</span>
+        <div class="fig-modal-actions">
+          <button class="ghost-btn" id="fig-modal-svg">导出 SVG</button>
+          <button class="ghost-btn" id="fig-modal-png">导出 PNG</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Selection action bubble -->
+  <div class="sel-card" id="sel-card" hidden>
+    <div class="sel-card-head">
+      <span>划词翻译</span>
+      <button class="icon-btn sm" id="sel-card-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="sel-card-src" id="sel-card-src"></p>
+    <div class="sel-card-zh" id="sel-card-zh"></div>
+    <div class="sel-card-actions">
+      <button class="ghost-btn sm accent" data-sel-act="translate" id="sel-card-translate">译</button>
+      <button class="ghost-btn sm" data-sel-act="ask">就这段提问</button>
+      <button class="ghost-btn sm" data-sel-act="note">记入笔记</button>
+      <button class="ghost-btn sm" data-sel-act="copy">复制译文</button>
+    </div>
+  </div>
+
+
+
+
+
+  <div class="modal-mask" id="import-dialog" hidden>
+    <div class="modal-card import-card">
+      <div class="modal-head">
+        <h3>导入论文</h3>
+        <button class="icon-btn sm" id="import-dialog-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form id="import-url-form" class="import-url-form">
+        <label class="field-label" for="import-url-input">arXiv 编号或 PDF 链接</label>
+        <input id="import-url-input" type="text" spellcheck="false"
+          placeholder="arXiv:2410.12345 · https://arxiv.org/abs/2410.12345 · https://…/paper.pdf" />
+        <button class="primary-btn" type="submit">从链接导入</button>
+      </form>
+      <div class="import-or"><span>或者</span></div>
+      <button class="ghost-btn" id="import-pick-file">选择本地 PDF 文件</button>
+      <p class="field-hint">也可以直接把 PDF 拖进这个面板。链接支持 arXiv 摘要页 / PDF 页，以及任何以 .pdf 结尾的地址。</p>
+    </div>
+  </div>
+
+  <div class="import-overlay" id="import-overlay" hidden>
+    <div class="import-card">
+      <h3 id="import-title">正在导入</h3>
+      <p id="import-detail">准备中…</p>
+      <div class="bar"><i id="import-bar"></i></div>
+    </div>
+  </div>
+</div>
+<script defer src="./vendor/katex/katex.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

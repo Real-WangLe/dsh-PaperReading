@@ -1,0 +1,38 @@
+# 本地数据与产出，都不进仓库
+.devdata/
+
+# 测试用的真实 PDF：通常是厂商数据手册，不随仓库分发。
+dev/fixtures/
+
+# dev/*-shots.mjs 的输出目录（默认写到这里）。
+shots/
+
+# 依赖
+node_modules/
+.npm/
+.pnpm-store/
+
+# 日志
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 环境与密钥：本插件的 key 存在 ~/.dsh 的 profile 里，这两类文件不该出现，
+# 列在这里是为了防止误提交。
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# 打包产物
+*.tgz
+dist/

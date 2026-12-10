@@ -1,0 +1,58 @@
+{
+  "name": "dsh-paperreading",
+  "version": "0.7.0",
+  "description": "DSH-PaperReading —— 论文阅读工作台：中英整页对照翻译 / 划词即译 / 带页码引用的伴读对话 / 笔记 / 同步 / token 记账",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "web",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "docs/logo.svg",
+    "docs/icon.png",
+    "docs/screenshot-overview.png",
+    "docs/video-poster.png"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ],
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "paper",
+    "pdf",
+    "reading",
+    "translation",
+    "arxiv",
+    "notes"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wuke-luke/deeppaperreading.git"
+  },
+  "homepage": "https://github.com/wuke-luke/deeppaperreading#readme",
+  "bugs": {
+    "url": "https://github.com/wuke-luke/deeppaperreading/issues"
+  },
+  "author": "wuke-luke"
+}
