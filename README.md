@@ -52,11 +52,11 @@ DeepPaperReading 把这些收进 DSH 的一个侧栏面板：**原文、译文�
 ## 视频演示
 
 <p align="center">
-  <a href="docs/deeppaperreading-demo.mp4">
+  <a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">
     <img src="docs/video-poster.png" width="100%" alt="点击播放演示视频" />
   </a>
   <br />
-  <sub>48 秒 · logo 动效开场 + 分镜演示（<a href="docs/deeppaperreading-demo.mp4">MP4</a>）</sub>
+  <sub>48 秒 · logo 动效开场 + 分镜演示（<a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">MP4</a>）</sub>
 </p>
 
 ## 快速开始
@@ -198,7 +198,7 @@ node dev/api-test.mjs     # 16 项接口检查
 node dev/sync-test.mjs    # 14 项同步检查
 node dev/llm-test.mjs     # 模型网关与回退
 node dev/client-test.mjs  # 客户端注册检查
-node dev/record.mjs <appUrl> docs/demo.mp4   # 录演示视频
+node dev/record.mjs <appUrl> docs/demo.mp4   # 录制脚本见上游 dev/
 ```
 
 ## 已知限制

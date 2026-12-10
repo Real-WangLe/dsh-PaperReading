@@ -48,11 +48,11 @@ DeepPaperReading puts **the PDF, the translation, the chat, the notes and the di
 ## Demo
 
 <p align="center">
-  <a href="docs/deeppaperreading-demo.mp4">
+  <a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">
     <img src="docs/video-poster.png" width="100%" alt="Play the demo video" />
   </a>
   <br />
-  <sub>48 s · logo animation + guided tour (<a href="docs/deeppaperreading-demo.mp4">MP4</a>)</sub>
+  <sub>48 s · logo animation + guided tour (<a href="https://github.com/wuke-luke/DSH-PaperReading/blob/main/docs/deeppaperreading-demo.mp4">MP4</a>)</sub>
 </p>
 
 ## Getting started
@@ -194,7 +194,7 @@ node dev/api-test.mjs     # 16 API checks
 node dev/sync-test.mjs    # 14 sync checks
 node dev/llm-test.mjs     # model gateway and fallback
 node dev/client-test.mjs  # client bundle registration
-node dev/record.mjs <appUrl> docs/demo.mp4   # record the demo video
+node dev/record.mjs <appUrl> docs/demo.mp4   # recording script lives in upstream dev/
 ```
 
 ## Known limits
