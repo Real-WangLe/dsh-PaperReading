@@ -2098,6 +2098,9 @@ async function ask(question) {
       }
       if (event.type === 'done') {
         answer = event.answer || answer
+        // Never finish with a blank bubble: an empty answer is a failure to the
+        // reader even when the transport called it success.
+        if (!answer.trim()) answer = '模型没有返回任何内容。再问一次，或换个模型试试。'
         assistant.content = answer
         assistant.citations = event.citations || []
         assistant.pending = false
@@ -2145,7 +2148,9 @@ function saveThreads() {
     id: 'main',
     title: state.messages.find((m) => m.role === 'user')?.content?.slice(0, 40) || '新对话',
     updatedAt: Date.now(),
-    messages: state.messages.filter((m) => !m.pending).map((m) => ({ role: m.role, content: m.content })),
+    messages: state.messages
+      .filter((m) => !m.pending && (m.role === 'user' || String(m.content || '').trim()))
+      .map((m) => ({ role: m.role, content: m.content })),
   }
   const others = (state.threads || []).filter((t) => t.id !== 'main')
   state.threads = [thread, ...others]
@@ -3194,13 +3199,16 @@ function collectPrompts() {
 
 async function openSettings() {
   const modal = $('#settings')
-  modal.hidden = false
   $('#cfg-datadir').textContent = state.dataDir || '—'
+  // Load before revealing. The dialog used to open immediately and fill in the
+  // fields after /state came back, which overwrote anything typed in between:
+  // a changed 记忆轮数 could snap back to its stored value before 保存.
   try {
     const data = await api('/state')
     state.config = data.config || {}
     state.selection = data.selection
   } catch { /* keep last */ }
+  modal.hidden = false
   const cfg = state.config || {}
   // Only two sources are offered; an old 'auto' config means the DSH account.
   const mode = cfg.llm?.mode === 'http' ? 'http' : 'host'
@@ -3233,8 +3241,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.0), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v1.0.0", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.1), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.1", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''

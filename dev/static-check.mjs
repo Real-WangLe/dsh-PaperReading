@@ -11,6 +11,7 @@ const client = await readFile(`${FORK}/lib/client.js`, 'utf8')
 const llm = await readFile(`${FORK}/lib/llm.js`, 'utf8')
 const idx = await readFile(`${FORK}/web/index.html`, 'utf8')
 const chat = await readFile(`${FORK}/lib/chat.js`, 'utf8')
+const server = await readFile(`${FORK}/lib/index.js`, 'utf8')
 const checks = {
   'app.js: 划词模式门控': app.includes('function selectionMode()'),
   'app.js: 译 按钮走点击': app.includes("act === 'translate'"),
@@ -32,6 +33,10 @@ const checks = {
     && app.includes('支持划词翻译，Alt+鼠标左键选中整段')
     && css.includes('.reader-hint'),
   'app.js: 跳转用固定时长动画': app.includes('function smoothScrollTo') && app.includes("scrollBehavior = 'auto'"),
+  'llm.js: 读 finish 原因': llm.includes("reason.kind === 'error'")
+    && llm.includes("reason.kind === 'max-tokens'") && llm.includes('reasoning-delta'),
+  'index.js: 对话不再写死 3000 token': !/maxTokens: 3000,\n\s+usage: \{ paperId: id, kind: 'chat' \}/.test(server),
+  'app.js: 设置弹窗先取数据再显示': /const modal = \$\('#settings'\)[\s\S]{0,400}await api\('\/state'\)[\s\S]{0,200}modal\.hidden = false/.test(app),
   'app.js: 页码偏移有缓存': app.includes('pageOffsetTable') && app.includes('invalidatePageOffsets'),
   'index.html: 设置侧栏有图标': idx.includes('settings-nav-item') && idx.includes('data-settings-pane="model"')
     && /data-settings-pane="model"[\s\S]{0,200}<svg/.test(idx),

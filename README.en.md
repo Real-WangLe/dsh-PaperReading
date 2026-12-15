@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-b4565f" />
+  <img alt="version" src="https://img.shields.io/badge/version-1.0.1-b4565f" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-1f1c18" />
   <img alt="platform" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f" />
   <img alt="pdf" src="https://img.shields.io/badge/PDF-pdf.js-6b6455" />
