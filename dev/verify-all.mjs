@@ -24,6 +24,7 @@ const checks = [
   ['client contract (loader id, slot registrations, panel flex)', 'client-test.mjs', 30000],
   ['chat stream turns empty answers into readable errors', 'chat-stream-test.mjs', 30000],
   ['chat request keeps quoted passages and labels retrieval misses', 'chat-request-test.mjs', 30000],
+  ['chat memory survives reloads: quotes, screenshots, failed turns, regenerate', 'chat-memory-test.mjs', 300000],
   ['selection precision at 75/100/125%', 'select-test.mjs', 150000],
   ['size chain A/B (hit box vs zoom)', 'select-ab.mjs', 150000],
   ['划词翻译 mode gates the request', 'selection-mode-test.mjs', 120000, true],

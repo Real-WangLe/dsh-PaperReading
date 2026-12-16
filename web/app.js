@@ -1812,7 +1812,9 @@ function renderChat() {
 }
 
 function messageHtml(m) {
-  const body = m.html ?? linkCitations(renderMarkdown(m.content || ''))
+  const body = m.role === 'assistant' && m.error
+    ? `<em>${esc(m.content || '')}</em>`
+    : m.html ?? linkCitations(renderMarkdown(m.content || ''))
   const actions = m.role === 'assistant' && !m.pending
     ? '<div class="msg-actions">'
       + '<button data-msg-act="copy" title="复制回答">复制</button>'
@@ -2011,11 +2013,40 @@ function renderStarters() {
   box.innerHTML = suggestions.map((s) => `<button data-q="${esc(s.prompt)}">${esc(s.label)}</button>`).join('')
 }
 
-async function ask(question) {
+/** The durable shape of a screenshot reference. The preview is a blob URL that
+    dies with the page; attachmentId is what the host and a later turn need. */
+function durableImages(images) {
+  return (Array.isArray(images) ? images : [])
+    .filter((img) => img?.attachmentId)
+    .map((img) => ({
+      attachmentId: String(img.attachmentId),
+      mediaType: String(img.mediaType || 'image/png'),
+      bytes: Number(img.bytes) || 0,
+      width: Number(img.width) || 0,
+      height: Number(img.height) || 0,
+      ...(img.name === undefined ? {} : { name: String(img.name).slice(0, 120) }),
+    }))
+}
+
+/** A failed or stopped reply is display text, not model memory. This also
+    recognises the old, unflagged notices already sitting in saved threads. */
+function isFailedAssistant(m) {
+  if (m.error) return true
+  if (m.role !== 'assistant') return false
+  const text = String(m.content || '')
+  return text.startsWith('生成失败：')
+    || text === '（已停止）'
+    || text === '模型没有返回任何内容。再问一次，或换个模型试试。'
+}
+
+async function ask(question, seed = null) {
   const text = String(question || '').trim()
+  // A regenerate supplies the old turn's quote and pictures directly; a normal
+  // send takes whatever is staged above the composer.
+  const staged = !seed
+  const shots = seed ? (seed.images || []) : (state.chatShots || [])
   // An image with no words is a legitimate question ("这张图在讲什么"), so the
   // empty-text guard only applies when nothing is attached.
-  const shots = state.chatShots || []
   if ((!text && !shots.length) || !state.paper) return
   // A reply that never settled (a stream whose socket stayed open, a failed
   // finally) used to leave this flag set, and every later question returned here
@@ -2044,17 +2075,18 @@ async function ask(question) {
   let watchdog = setTimeout(() => controller.abort(), 120000)
   const bump = () => { clearTimeout(watchdog); watchdog = setTimeout(() => controller.abort(), 120000) }
   // Whatever is staged above the composer is what goes with this question.
-  const quote = state.chatQuote || ''
+  const quote = seed ? (seed.selection || '') : (state.chatQuote || '')
   const assistant = { role: 'assistant', content: '', pending: true }
   // Keep the quoted passage on the message itself. It used to live only in the
   // request body, so the transcript showed the question without the text it was
   // asked about and you could not tell what had been quoted.
-  state.messages.push({
+  const userMessage = {
     role: 'user',
     content: text || '（见截图）',
     images: shots.slice(),
     selection: quote,
-  })
+  }
+  state.messages.push(userMessage)
   state.messages.push(assistant)
   const log = $('#chat-log')
   log.innerHTML = state.messages.map((m) => messageHtml(m)).join('')
@@ -2063,15 +2095,22 @@ async function ask(question) {
   const bubble = log.querySelector('.msg.assistant:last-child .bubble')
   const target = bubble?.closest('.msg')?.querySelector('.role')
   let answer = ''
+  let doneSeen = false
+  let clearedStaged = false
+  const clearStaged = () => {
+    if (!staged || clearedStaged) return
+    clearedStaged = true
+    state.chatShots = []
+    renderChatShots()
+    state.chatQuote = ''
+    renderChatQuote()
+  }
   try {
     await streamApi(`/paper/${state.paper.id}/chat`, {
       // A picture on its own still needs a question for the retrieval prompt;
       // the model sees the images, the retriever sees this sentence.
       question: text || '请说明这张截图里的内容，涉及公式或表格时逐项解释。',
-      images: shots.map((s) => ({
-        attachmentId: s.attachmentId, mediaType: s.mediaType,
-        bytes: s.bytes, width: s.width, height: s.height, name: s.name,
-      })),
+      images: durableImages(shots),
       mode: 'auto',
       // -2 drops the assistant placeholder appended below; the rest is capped by
       // the same setting the server uses, so the two cannot disagree.
@@ -2086,12 +2125,22 @@ async function ask(question) {
         // 「那翻译这段」 with nothing to translate. Rebuild the same
         // 「选中原文 + 问题」 shape the server composes for the current turn,
         // otherwise the model loses the very passage earlier turns were about.
-        return state.messages.slice(-(turns * 2 + 2), -2).map((m) => ({
-          role: m.role,
-          content: m.selection && m.content
-            ? `我选中了这段原文：\n"""${m.selection}"""\n\n我的问题：${m.content}`
-            : m.content,
-        }))
+        // A failed exchange is not part of the conversation the model had:
+        // its "生成失败：" notice must not come back as a real answer. Drop
+        // those before slicing, so they do not consume a memory slot either.
+        return state.messages
+          .filter((m) => !m.error && !isFailedAssistant(m))
+          .slice(-(turns * 2 + 2), -2)
+          .map((m) => {
+            const images = m.role === 'user' ? durableImages(m.images) : []
+            return {
+              role: m.role,
+              content: m.role === 'user' && m.selection && m.content
+                ? `我选中了这段原文：\n"""${m.selection}"""\n\n我的问题：${m.content}`
+                : m.content,
+              ...(images.length ? { images } : {}),
+            }
+          })
       })(),
       selection: quote,
       ...(state.chatModel ? (function () {
@@ -2107,10 +2156,15 @@ async function ask(question) {
         log.scrollTop = log.scrollHeight
       }
       if (event.type === 'done') {
+        doneSeen = true
         answer = event.answer || answer
         // Never finish with a blank bubble: an empty answer is a failure to the
         // reader even when the transport called it success.
-        if (!answer.trim()) answer = '模型没有返回任何内容。再问一次，或换个模型试试。'
+        if (!answer.trim()) {
+          answer = '模型没有返回任何内容。再问一次，或换个模型试试。'
+          assistant.error = true
+          userMessage.error = true
+        }
         assistant.content = answer
         assistant.citations = event.citations || []
         assistant.pending = false
@@ -2121,27 +2175,37 @@ async function ask(question) {
         state.busySince = 0
         updateSendButton()
         // The message went out; the staged quote and thumbnails have done their job.
-        state.chatShots = []
-        renderChatShots()
-        state.chatQuote = ''
-        renderChatQuote()
+        clearStaged()
       }
     }, controller.signal)
     assistant.pending = false
     saveThreads()
   } catch (err) {
     assistant.pending = false
+    if (doneSeen && assistant.content) {
+      // The complete answer already landed; a transport hiccup afterwards must
+      // not replace it with a failure notice or poison the history with one.
+      saveThreads()
+      return
+    }
     if (String(err?.name) === 'AbortError') {
       assistant.content = answer || '（已停止）'
+      if (!answer) {
+        // A stop before any text is not a model reply: keep it out of memory.
+        assistant.error = true
+        userMessage.error = true
+      }
       if (bubble) bubble.innerHTML = linkCitations(renderMarkdown(assistant.content))
       if (target) target.querySelector('.caret')?.remove()
       saveThreads()
       return
     }
     assistant.content = `生成失败：${err.message || err}`
+    // Persist the failed turn so a refresh keeps the reason, but mark it: the
+    // next request must not send this notice back as an assistant answer.
+    assistant.error = true
+    userMessage.error = true
     if (bubble) bubble.innerHTML = `<em>${esc(assistant.content)}</em>`
-    // Persist the failed turn like any other: otherwise a refresh loses both the
-    // question and the reason it failed, and the reader cannot tell what happened.
     saveThreads()
     toast(`对话失败：${err.message || err}`, 'error')
   } finally {
@@ -2150,6 +2214,7 @@ async function ask(question) {
     state.busySince = 0
     updateSendButton()
     state.chatController = null
+    clearStaged()
     renderChat()
     refreshLibrary().catch(() => {})
   }
@@ -2163,7 +2228,18 @@ function saveThreads() {
     updatedAt: Date.now(),
     messages: state.messages
       .filter((m) => !m.pending && (m.role === 'user' || String(m.content || '').trim()))
-      .map((m) => ({ role: m.role, content: m.content })),
+      .map((m) => {
+        // selection and image references must survive a reload, otherwise the
+        // next session sees 「那翻译这段」 with no passage and no picture.
+        const images = durableImages(m.images)
+        return {
+          role: m.role,
+          content: m.content,
+          ...(m.selection ? { selection: String(m.selection) } : {}),
+          ...(images.length ? { images } : {}),
+          ...(m.error ? { error: true } : {}),
+        }
+      }),
   }
   const others = (state.threads || []).filter((t) => t.id !== 'main')
   state.threads = [thread, ...others]
@@ -2992,13 +3068,25 @@ function wire() {
     }
     if (action === 'regen') {
       if (state.busy.chat) return
-      // Drop the last answer and ask the same question again.
-      const lastUser = [...state.messages].reverse().find((m) => m.role === 'user')
-      if (!lastUser) return
-      while (state.messages.length && state.messages[state.messages.length - 1].role === 'assistant') state.messages.pop()
-      const question = state.messages.pop()?.content || lastUser.content
+      // Regenerate the clicked answer from its own question, keeping the quote
+      // and screenshots that question was asked with. The old code popped only
+      // the trailing turn, so clicking an earlier answer rewrote the last one.
+      const clicked = [...$('#chat-log').children].indexOf(e.target.closest('.msg'))
+      let userIndex = -1
+      for (let i = clicked >= 0 ? clicked : state.messages.length - 1; i >= 0; i--) {
+        if (state.messages[i]?.role === 'user') { userIndex = i; break }
+      }
+      if (userIndex < 0) return
+      const userMessage = state.messages[userIndex]
+      state.messages.splice(userIndex)
       renderChat()
-      ask(question)
+      // The stored text is the display placeholder when the question was a
+      // picture; let ask() supply its usual fallback question instead.
+      const question = userMessage.content === '（见截图）' ? '' : String(userMessage.content || '')
+      ask(question, {
+        selection: userMessage.selection || '',
+        images: (userMessage.images || []).slice(),
+      })
     }
   }
 
@@ -3254,8 +3342,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.4), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v1.0.4", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.5), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.5", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''
