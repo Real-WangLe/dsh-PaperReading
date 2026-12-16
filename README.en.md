@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.1-b4565f" />
+  <img alt="version" src="https://img.shields.io/badge/version-1.0.2-b4565f" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-1f1c18" />
   <img alt="platform" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f" />
   <img alt="pdf" src="https://img.shields.io/badge/PDF-pdf.js-6b6455" />
@@ -57,6 +57,7 @@ The plugin runs in the `dsh web` browser UI. Data lives in `~/.dsh/paper-studio`
 - **Page citations**: answers are grounded in the paper and cite pages that link back to the page.
 - **History depth**: 8 to 64 turns, 16 by default.
 - **Reuses your dsh model**: the plugin calls the model and account already configured in dsh, so there is no second key to enter.
+- **Failures explain themselves**: a quota limit, an exceeded context window or an empty reply is written into the bubble instead of leaving it blank.
 
 ### Library
 

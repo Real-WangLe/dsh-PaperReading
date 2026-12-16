@@ -28,6 +28,7 @@ const checks = [
   ['划词翻译 mode gates the request', 'selection-mode-test.mjs', 120000, true],
   ['word snapping + right-click clears', 'selection-snap-test.mjs', 120000, true],
   ['chat image upload reaches the model', 'chat-image-test.mjs', 120000],
+  ['a failed chat turn shows why in the bubble', 'chat-error-ui-test.mjs', 150000],
   ['sidebar layout (row fits, model name, speaker line)', 'sidebar-layout-test.mjs', 90000],
   ['model switch drives every call', 'model-switch-test.mjs', 90000],
   ['model switch updates footer + settings', 'model-switch-ui-test.mjs', 120000],

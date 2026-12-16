@@ -2130,6 +2130,9 @@ async function ask(question) {
     }
     assistant.content = `生成失败：${err.message || err}`
     if (bubble) bubble.innerHTML = `<em>${esc(assistant.content)}</em>`
+    // Persist the failed turn like any other: otherwise a refresh loses both the
+    // question and the reason it failed, and the reader cannot tell what happened.
+    saveThreads()
     toast(`对话失败：${err.message || err}`, 'error')
   } finally {
     clearTimeout(watchdog)
@@ -3241,8 +3244,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.1), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v1.0.1", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.2), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.2", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''

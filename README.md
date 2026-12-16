@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.1-b4565f" />
+  <img alt="version" src="https://img.shields.io/badge/version-1.0.2-b4565f" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-1f1c18" />
   <img alt="platform" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-2f6f4f" />
   <img alt="pdf" src="https://img.shields.io/badge/PDF-pdf.js-6b6455" />
@@ -57,6 +57,7 @@ DSH-PaperReading 是 DeepSeek Harness 的论文阅读插件。它把 PDF 论文�
 - **带页码引用**：回答依据原文，并标出出处页码，点页码跳到对应页。
 - **记忆轮数**：8 到 64 轮可调，默认 16。
 - **复用 dsh 模型配置**：直接使用 dsh 里已配好的模型与账号，不需要在插件里另填密钥。
+- **失败有原因**：额度不足、上下文超限、模型没返回内容这些情况会直接写进对话气泡，不会留下一片空白。
 
 ### 文献库
 

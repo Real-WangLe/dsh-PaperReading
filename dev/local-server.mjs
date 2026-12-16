@@ -108,6 +108,22 @@ async function* stubStream(options) {
     }), 80)
     return
   }
+  // Failure shapes the host can produce, reachable from the UI by asking for
+  // them. The real providers answer with a terminal `finish` chunk; before
+  // streamHost read those, both of these ended as a silent empty bubble.
+  // Only the newest question triggers these; earlier turns in the history may
+  // carry the same marker and must not make every later turn fail too.
+  const lastUserMsgs = messages.filter((m) => m.role === 'user')
+  const newest = lastUserMsgs.length ? flatten(lastUserMsgs[lastUserMsgs.length - 1]) : ''
+  if (newest.includes('__fail_quota__')) {
+    yield { type: 'finish', reason: { kind: 'error', failure: { code: 'ACCOUNT_QUOTA', message: 'quota exceeded' } } }
+    return
+  }
+  if (newest.includes('__empty_answer__')) {
+    yield { type: 'reasoning-delta', index: 0, text: '先想一下……' }
+    yield { type: 'finish', reason: { kind: 'stop' } }
+    return
+  }
   if (system.includes('伴读助手')) {
     yield* chunked(DEMO_ANSWER, 18)
     return
