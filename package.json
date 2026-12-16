@@ -1,6 +1,6 @@
 {
   "name": "dsh-paperreading",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "DSH-PaperReading —— 论文阅读工作台：中英整页对照翻译 / 划词即译 / 带页码引用的伴读对话 / 笔记 / 同步 / token 记账",
   "license": "MIT",
   "type": "module",

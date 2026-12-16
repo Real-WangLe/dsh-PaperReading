@@ -2081,7 +2081,17 @@ async function ask(question) {
         // One turn is a question plus its answer, and the trailing two entries are
         // the question being sent and its pending placeholder — so the window is
         // 2*turns messages ending two from the end.
-        return state.messages.slice(-(turns * 2 + 2), -2).map((m) => ({ role: m.role, content: m.content }))
+        // A quoted passage rides on the message object, not inside its content —
+        // so the plain mapping used to drop it, and later turns saw only
+        // 「那翻译这段」 with nothing to translate. Rebuild the same
+        // 「选中原文 + 问题」 shape the server composes for the current turn,
+        // otherwise the model loses the very passage earlier turns were about.
+        return state.messages.slice(-(turns * 2 + 2), -2).map((m) => ({
+          role: m.role,
+          content: m.selection && m.content
+            ? `我选中了这段原文：\n"""${m.selection}"""\n\n我的问题：${m.content}`
+            : m.content,
+        }))
       })(),
       selection: quote,
       ...(state.chatModel ? (function () {
@@ -3244,8 +3254,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.3), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v1.0.3", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.4), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.4", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''
