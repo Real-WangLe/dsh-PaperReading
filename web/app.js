@@ -3244,8 +3244,8 @@ async function openSettings() {
     b.onclick = () => $$('#target-lang button').forEach((x) => x.classList.toggle('on', x === b))
   })
   showSettingsPane()
-  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.2), not the model's.
-  // Glued onto the model line it read as "… / deepseek-flash · v1.0.2", which
+  // NOTE: `cfg.version` is THIS PLUGIN's version (1.0.3), not the model's.
+  // Glued onto the model line it read as "… / deepseek-flash · v1.0.3", which
   // everyone — reasonably — interprets as the model version. Keep the plugin
   // version in its own slot instead of inside the model label.
   const version = cfg.version ? 'v' + cfg.version : ''

@@ -113,5 +113,52 @@ const run = async (chunks) => {
   else bad('an aborted stream keeps AbortError', JSON.stringify({ name: r.error?.name, error: String(r.error) }))
 }
 
+// 9. Assistant history must carry a `source`: the host's LlmRuntime.forAdapter
+//    reads message.source.replayState unguarded, so a bare assistant turn
+//    crashed the stream from the second question on. The stub mimics that
+//    read: any assistant message without a source fails the call.
+{
+  let seen = null
+  const ctx = {
+    llm: {
+      stream: (options) => (async function* () {
+        seen = options
+        const bad = (options.messages || []).find((m) => m.role === 'assistant' && !m.source)
+        if (bad) throw new TypeError("Cannot read properties of undefined (reading 'replayState')")
+        yield { type: 'text-delta', index: 0, text: '好' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      })(),
+    },
+  }
+  let text = ''
+  let error = null
+  try {
+    for await (const delta of streamText(ctx, CONFIG, {
+      system: 'sys',
+      messages: [
+        { role: 'user', content: 'q1' },
+        { role: 'assistant', content: 'a1' },
+        { role: 'user', content: 'q2' },
+      ],
+    }, { provider: 'deepseek-account', model: 'deepseek-flash', via: 'host' })) text += delta
+  } catch (err) { error = err }
+  const source = seen?.messages?.find((m) => m.role === 'assistant')?.source
+  if (!error && text === '好' && source?.kind === 'model'
+    && source.provider === 'deepseek-account' && source.model === 'deepseek-flash') {
+    ok('assistant history carries a source', JSON.stringify(source))
+  } else {
+    bad('assistant history carries a source', JSON.stringify({ text, source, error: String(error) }))
+  }
+}
+
+// 10. A raw host TypeError still lands as a readable sentence.
+{
+  const r = await run([
+    { type: 'finish', reason: { kind: 'error', failure: { code: 'UNKNOWN', message: "TypeError: Cannot read properties of undefined (reading 'replayState')" } } },
+  ])
+  if (r.error && /不兼容/.test(r.error.message) && !/TypeError/.test(r.error.message)) ok('a raw host TypeError is translated', r.error.message)
+  else bad('a raw host TypeError is translated', JSON.stringify({ error: String(r.error) }))
+}
+
 console.log(failures ? `\n${failures} failed` : '\nall chat stream checks passed')
 process.exit(failures ? 1 : 0)
